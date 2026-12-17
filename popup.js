@@ -482,15 +482,19 @@ function refreshStatusText() {
 }
 
 function detectStackFromUrl(url) {
-  if (!url) return null;
-  let match = url.match(/mc\.([^.]+)\.exacttarget\.com/);
-  if (match && match[1] !== 'exacttarget') return match[1] + '.';
-  match = url.match(/([^.]+)\.marketingcloudapps\.com/);
-  if (match) {
-    const parts = match[1].split('.');
-    if (parts.length > 1) return parts[parts.length - 1] + '.';
+  let page;
+  try {
+    page = new URL(url);
+  } catch {
+    return null;
   }
-  return null;
+  if (page.protocol !== 'https:') return null;
+
+  const core = page.hostname.match(/^(?:mc|members)(?:\.(s?\d+))?\.exacttarget\.com$/);
+  if (core) return `${core[1] || 's1'}.`;
+
+  const app = page.hostname.match(/^[a-z0-9-]+\.(s?\d+)\.marketingcloudapps\.com$/);
+  return app ? `${app[1]}.` : null;
 }
 
 async function loadCategories() {
